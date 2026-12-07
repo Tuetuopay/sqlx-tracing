@@ -197,6 +197,16 @@ where
             inner,
         })
     }
+
+    /// Returns a reference to the inner pool, without tracing.
+    pub fn inner(&self) -> &sqlx::Pool<DB> {
+        &self.inner
+    }
+
+    /// Returns a mutable reference to the inner pool, without tracing.
+    pub fn inner_mut(&mut self) -> &mut sqlx::Pool<DB> {
+        &mut self.inner
+    }
 }
 
 /// Wrapper for a mutable SQLx connection reference with tracing attributes.
@@ -216,6 +226,18 @@ impl<'c, DB: sqlx::Database> std::fmt::Debug for Connection<'c, DB> {
     }
 }
 
+impl<'c, DB: sqlx::Database> Connection<'c, DB> {
+    /// Returns a reference to the inner connection, without tracing.
+    pub fn inner(&self) -> &DB::Connection {
+        self.inner
+    }
+
+    /// Returns a mutable reference to the inner connection, without tracing.
+    pub fn inner_mut(&mut self) -> &mut DB::Connection {
+        self.inner
+    }
+}
+
 /// A pooled SQLx connection instrumented for tracing.
 ///
 /// Implements [`sqlx::Executor`] and propagates tracing attributes.
@@ -228,6 +250,18 @@ where
     attributes: Arc<Attributes>,
 }
 
+impl<DB: sqlx::Database> PoolConnection<DB> {
+    /// Returns a reference to the inner connection, without tracing.
+    pub fn inner(&self) -> &DB::Connection {
+        &self.inner
+    }
+
+    /// Returns a mutable reference to the inner connection, without tracing.
+    pub fn inner_mut(&mut self) -> &mut DB::Connection {
+        &mut self.inner
+    }
+}
+
 /// An in-progress database transaction or savepoint, instrumented for tracing.
 ///
 /// Wraps a SQLx [`Transaction`] and propagates tracing attributes.
@@ -238,4 +272,16 @@ where
 {
     inner: sqlx::Transaction<'c, DB>,
     attributes: Arc<Attributes>,
+}
+
+impl<'c, DB: sqlx::Database> Transaction<'c, DB> {
+    /// Returns a reference to the inner connection, without tracing.
+    pub fn inner(&self) -> &DB::Connection {
+        &self.inner
+    }
+
+    /// Returns a mutable reference to the inner connection, without tracing.
+    pub fn inner_mut(&mut self) -> &mut DB::Connection {
+        &mut self.inner
+    }
 }
